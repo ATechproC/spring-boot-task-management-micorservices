@@ -1,0 +1,58 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lowerCaseServiceId: true
+
+      # Static route configuration (example)
+      routes:
+#        - id: user-service
+#          uri: lb://USER-SERVICE  # lb:// for load balancing
+#          predicates:
+#            - Path=/api/users/**
+#          filters:
+#            - RewritePath=/api/users/(?<segment>.*), /$\{segment}
+#            - name: CircuitBreaker
+#              args:
+#                name: userService
+#                fallbackUri: forward:/fallback/user-service
+
+        - id: task-service
+          uri: lb://TASK-SERVICE
+          predicates:
+            - Path=/api/v1/tasks/**
+          filters:
+            - RewritePath=/api/v1/tasks/(?<segment>.*), /$\{segment}
+
+        - id: order-service
+          uri: lb://ORDER-SERVICE
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - RewritePath=/api/orders/(?<segment>.*), /$\{segment}
+
+# Eureka config
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: gateway,routes,health,info
+  endpoint:
+    gateway:
+      enabled: true
